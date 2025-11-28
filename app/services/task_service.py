@@ -17,30 +17,25 @@ class TaskService:
     
     def create_task(self, task_data: Dict[str, Any]) -> Task:
         """ایجاد تسک جدید با اعتبارسنجی"""
-        # اعتبارسنجی ساده
         if not task_data.get("title"):
             raise ValueError("Title is required")
         
-        # اطمینان از تاریخ درست
+        # اعتبارسنجی تاریخ
         if task_data.get("due_date") and task_data["due_date"] < datetime.now():
             raise ValueError("Due date cannot be in the past")
             
         return self.task_repository.create(task_data)
     
     def update_task(self, task_id: int, task_data: Dict[str, Any]) -> Optional[Task]:
-        """آپدیت تسک با اعتبارسنجی"""
+        """آپدیت تسک"""
         task = self.task_repository.get_by_id(task_id)
         if not task:
-            raise ValueError(f"Task with ID {task_id} not found")
+            return None
         
         return self.task_repository.update(task_id, task_data)
     
     def delete_task(self, task_id: int) -> bool:
         """حذف تسک"""
-        task = self.task_repository.get_by_id(task_id)
-        if not task:
-            raise ValueError(f"Task with ID {task_id} not found")
-            
         return self.task_repository.delete(task_id)
     
     def complete_task(self, task_id: int) -> Optional[Task]:
